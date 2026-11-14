@@ -128,32 +128,76 @@ export default function RodrigoPage() {
   const archivo = useRef(null);
   const ultimo = useRef(null);
 
+  /* Ritmo de conversacion. Rodrigo contesta en un segundo, y una respuesta
+     larga que aparece de golpe se siente a formulario, no a alguien que te
+     atiende. Cada mensaje suyo entra despues de un "escribiendo" corto, que
+     crece con el largo del texto (de 0,8 a 2,4 s). No es espera falsa: es el
+     tiempo de leerlo. El historial al abrir sale todo de una vez. */
+  const [escribe, setEscribe] = useState(false);
+  const vistos = useRef(new Set());
+  const cola = useRef([]);
+  const corriendo = useRef(false);
+  const listo = useRef(false);
+  const vivo = useRef(true);
+  useEffect(() => () => { vivo.current = false; }, []);
+
+  const agregar = useCallback((lista) => {
+    setMensajes((antes) => {
+      const base = (antes || []).filter((m) => !m.provisional);
+      /* Lo que el app pinto por su cuenta se queda hasta que el servidor
+         devuelve ese mismo mensaje ya guardado. */
+      const llegoElMio = lista.some((m) => m.de === 'cliente');
+      const mios = llegoElMio ? [] : (antes || []).filter((m) => m.provisional);
+      return [...base, ...lista, ...mios];
+    });
+  }, []);
+
+  const soltar = useCallback(async () => {
+    if (corriendo.current) return;
+    corriendo.current = true;
+    while (cola.current.length && vivo.current) {
+      const m = cola.current.shift();
+      const largo = (m.texto || '').length;
+      const espera = quieto ? 0 : Math.min(2400, Math.max(800, 500 + largo * 14));
+      setEscribe(true);
+      await new Promise((ok) => setTimeout(ok, espera));
+      if (!vivo.current) break;
+      setEscribe(false);
+      agregar([m]);
+      await new Promise((ok) => setTimeout(ok, quieto ? 0 : 220));
+    }
+    corriendo.current = false;
+  }, [agregar, quieto]);
+
   /* Suma los mensajes nuevos sin repetir ninguno. */
   const recibir = useCallback((r) => {
     if (!r) return;
     if (r.mensajes?.length) {
-      setMensajes((antes) => {
-        const base = (antes || []).filter((m) => !m.provisional);
-        const tengo = new Set(base.map((m) => String(m.id)));
-        const nuevos = r.mensajes.filter((m) => !tengo.has(String(m.id)));
-        /* Lo que el app pinto por su cuenta se queda hasta que el servidor
-           devuelve ese mismo mensaje ya guardado. */
-        const llegoElMio = nuevos.some((m) => m.de === 'cliente');
-        const mios = llegoElMio ? [] : (antes || []).filter((m) => m.provisional);
-        return [...base, ...nuevos, ...mios];
-      });
+      const nuevos = r.mensajes.filter((m) => !vistos.current.has(String(m.id)));
+      nuevos.forEach((m) => vistos.current.add(String(m.id)));
+      const conRitmo = listo.current ? nuevos.filter((m) => m.de === 'rodrigo') : [];
+      const ya = nuevos.filter((m) => !conRitmo.includes(m));
+      if (ya.length) agregar(ya);
+      if (conRitmo.length) { cola.current.push(...conRitmo); soltar(); }
     }
     if (r.estado) setEstado(r.estado);
     if (r.persona) setPersona(r.persona);
-  }, []);
+  }, [agregar, soltar]);
 
   useEffect(() => {
-    let vivo = true;
+    let sigue = true;
     api.conversacion()
-      .then((r) => { if (vivo) { setMensajes(r?.mensajes || []); recibir(r); } })
-      .catch(() => { if (vivo) { setMensajes([]); setFallo('carga'); } });
-    return () => { vivo = false; };
-  }, [api, recibir]);
+      .then((r) => {
+        if (!sigue) return;
+        (r?.mensajes || []).forEach((m) => vistos.current.add(String(m.id)));
+        setMensajes(r?.mensajes || []);
+        if (r?.estado) setEstado(r.estado);
+        if (r?.persona) setPersona(r.persona);
+        listo.current = true;
+      })
+      .catch(() => { if (sigue) { setMensajes([]); setFallo('carga'); listo.current = true; } });
+    return () => { sigue = false; };
+  }, [api]);
 
   useEffect(() => {
     const reales = (mensajes || []).filter((m) => !m.provisional);
@@ -173,7 +217,7 @@ export default function RodrigoPage() {
 
   useEffect(() => {
     fin.current?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'end' });
-  }, [mensajes, estado, quieto]);
+  }, [mensajes, estado, escribe, quieto]);
 
   const elegirFoto = (e) => {
     const a = e.target.files?.[0];
@@ -234,13 +278,13 @@ export default function RodrigoPage() {
       <header className="rod__cab">
         <motion.button type="button" className="rod__atras" aria-label="Volver" whileTap={{ scale: 0.9 }}
           onClick={() => navigate(-1)}><Ico d={I.atras} w={2.4} /></motion.button>
-        <Cara s={46} pensando={estado.trabajando} />
+        <Cara s={46} pensando={estado.trabajando || escribe} />
         <span className="rod__quien">
           <b>Rodrigo</b>
           <AnimatePresence mode="wait" initial={false}>
-            <motion.small key={estado.trabajando ? 'si' : 'no'} className={estado.trabajando ? 'is-on' : ''}
+            <motion.small key={estado.trabajando ? 'si' : escribe ? 'es' : 'no'} className={estado.trabajando || escribe ? 'is-on' : ''}
               initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16 }}>
-              {estado.trabajando ? (estado.titulo || 'Revisando tu caso…') : 'Asistente de Allpa Food'}
+              {estado.trabajando ? (estado.titulo || 'Revisando tu caso…') : escribe ? 'Escribiendo…' : 'Asistente de Allpa Food'}
             </motion.small>
           </AnimatePresence>
         </span>
@@ -280,6 +324,15 @@ export default function RodrigoPage() {
             );
           })}
           {estado.trabajando && <Trabajando key="trabajando" estado={estado} />}
+          {escribe && !estado.trabajando &&
+            <motion.div key="escribe" className="rod__fila" layout
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={resorte.entra}>
+              <Cara pensando />
+              <div className="rod__burbuja rod__escribe" role="status" aria-label="Rodrigo está escribiendo">
+                <span className="rod__puntos" aria-hidden="true"><i /><i /><i /></span>
+              </div>
+            </motion.div>}
         </AnimatePresence>
         <span ref={fin} className="rod__fin" />
       </div>

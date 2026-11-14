@@ -10,14 +10,17 @@ import './LayoutDashboard.scss';
 
 import * as motion from "motion/react-client";
 import DashLoadState from './../dashboard/Loading/Loading';
+import useDeslizarPestanas, { PESTANAS } from './useDeslizarPestanas';
 
 /* Como entra cada pantalla, igual que en un telefono:
    - una pestaña (Inicio, Menu, Progreso, Bienestar, Yo) aparece con un
      fundido corto, sin desplazarse;
    - una pantalla hija (Mi plan, Mis pagos...) llega desde la derecha;
    - al volver atras, la pantalla llega desde la izquierda. */
-const PESTANAS = ['/', '/menu', '/progreso', '/bienestar', '/perfil'];
-const entradaDe = (ruta, tipo) => {
+const entradaDe = (ruta, tipo, desliz) => {
+    /* Al deslizar entre pestañas, la nueva llega desde el lado del dedo. */
+    if (desliz === 'izq') return { opacity: 0, x: 48 };
+    if (desliz === 'der') return { opacity: 0, x: -48 };
     if (tipo === 'POP') return { opacity: 0, x: -26 };
     if (PESTANAS.includes(ruta)) return { opacity: 0, y: 6 };
     return { opacity: 0, x: 30 };
@@ -27,8 +30,9 @@ const LayoutDasboard = ({children,claseStyle}) => {
 
     const [openReprogramar,setOpenReprogramar] = useState(false);
     const [menuActive,setMenuActive] = useState(0);
-    const { pathname } = useLocation();
+    const { pathname, state } = useLocation();
     const tipo = useNavigationType();
+    useDeslizarPestanas();
 
     return (
         <main className="displayFlex pageLayout">
@@ -46,7 +50,7 @@ const LayoutDasboard = ({children,claseStyle}) => {
                     teñir el centro de la pantalla: el degradado del body ya
                     aporta la profundidad que hacia falta. */}
                 <motion.div
-                    initial={entradaDe(pathname, tipo)}
+                    initial={entradaDe(pathname, tipo, state?.desliz)}
                     animate={{ opacity: 1, x: 0, y: 0 }}
                     transition={{ type: 'spring', stiffness: 320, damping: 34, opacity: { duration: 0.18 } }}
                     className={claseStyle ? 'mainLayoutBox ' +claseStyle :'mainLayoutBox'}

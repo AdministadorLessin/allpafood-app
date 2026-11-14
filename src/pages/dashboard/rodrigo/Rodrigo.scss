@@ -122,6 +122,7 @@
     &__aviso{ margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; background: #FBE4DF; color: var(--n-coral-texto); font-size: 13px; font-weight: 600; }
     &__legal{ margin: 8px 0 0; text-align: center; font-size: 11.5px; color: var(--n-gris); }
 }
+.rod__escribe{ padding: 15px 18px !important; }
 @keyframes rodPunto{ 0%,100%{ transform: translateY(0); opacity: .35; } 50%{ transform: translateY(-4px); opacity: 1; } }
 @keyframes rodGira{ to{ transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce){
