@@ -58,3 +58,24 @@
     font-size: 12.5px;
     color: var(--af-muted);
 }
+
+/* Las tiendas, al pie del ingreso web. */
+.afTiendas{
+    margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--n-linea, rgba(22,33,27,.1));
+    text-align: center;
+    &__t{ margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--n-gris, #66736C); }
+    &__fila{ display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+}
+.afTienda{
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 9px 18px 9px 14px; border-radius: 14px;
+    background: var(--n-tinta, #16211B); color: #fff; text-decoration: none;
+    transition: transform .15s ease, background-color .2s ease;
+    svg{ width: 24px; height: 24px; flex: 0 0 auto; }
+    span{ display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+    small{ font-size: 10.5px; color: rgba(255,255,255,.72); }
+    b{ font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+    &:hover{ transform: translateY(-1px); background: #000; }
+    &:focus-visible{ outline: 2px solid var(--n-menta, #3CFB9F); outline-offset: 2px; }
+    &--pronto{ opacity: .55; cursor: default; &:hover{ transform: none; background: var(--n-tinta, #16211B); } }
+}

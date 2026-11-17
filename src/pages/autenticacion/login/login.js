@@ -277,6 +277,24 @@ const validationSchema = Yup.object().shape({
       <p className="afAuth__pie">
         ¿Es tu primera vez? <Link to="/empezar">Ver mi plan</Link>
       </p>
+
+      {/* Quien entra por la web tiene que saber que existe el app. Google Play
+          todavia no esta publicado (prueba cerrada): va sin enlace y con
+          "Muy pronto" hasta que Google lo apruebe. */}
+      <div className="afTiendas">
+        <p className="afTiendas__t">Lleva Allpa Food en tu celular</p>
+        <div className="afTiendas__fila">
+          <a className="afTienda" href="https://apps.apple.com/pe/app/allpa-food-comida-saludable/id6828184246"
+             target="_blank" rel="noopener noreferrer" aria-label="Descargar en el App Store">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.9-3-.8-1.5 0-2.9.9-3.7 2.3-1.6 2.7-.4 6.8 1.1 9 .8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6 0 0-2.5-1-2.5-3.6zM14.2 5.1c.6-.8 1-1.9.9-3-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-.9 2.9 1 .1 2-.5 2.7-1.3z"/></svg>
+            <span><small>Descárgalo en</small><b>App Store</b></span>
+          </a>
+          <span className="afTienda afTienda--pronto" aria-label="Google Play, muy pronto">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.6 2.3c-.3.3-.5.8-.5 1.4v16.6c0 .6.2 1.1.5 1.4l.1.1 9.3-9.3v-.2L3.6 2.3z"/><path fill="currentColor" opacity=".6" d="M16.2 15.6l-3.1-3.1v-.2l3.1-3.1.1.1 3.7 2.1c1.1.6 1.1 1.6 0 2.2l-3.8 2z"/><path fill="#3CFB9F" d="M16.3 15.5l-3.2-3.2-9.5 9.4c.4.4 1 .4 1.7.1l11-6.3"/><path fill="#3CFB9F" opacity=".6" d="M16.3 8.9L5.3 2.7c-.7-.4-1.3-.3-1.7.1l9.5 9.4 3.2-3.3z"/></svg>
+            <span><small>Muy pronto en</small><b>Google Play</b></span>
+          </span>
+        </div>
+      </div>
     </MarcoAuth>
   )
 };
