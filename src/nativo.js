@@ -23,6 +23,12 @@ const verComoApp = (() => {
 })();
 export const esNativo = Capacitor.isNativePlatform() || verComoApp;
 
+/* Las pantallas nuevas (Inicio, Yo y sus hijas) son las mismas en el app y en
+   la web. Antes la web seguia con las pantallas antiguas pintadas con los
+   colores nuevos, y en una laptop se veian estiradas y a medias. esNativo
+   queda solo para lo que es del telefono: vibrar, avisos, barras. */
+export const pantallasApp = true;
+
 const Barras = registerPlugin('Barras');
 
 /* La vibracion suave que da el telefono al elegir algo: es de lo que mas

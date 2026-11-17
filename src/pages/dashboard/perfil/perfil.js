@@ -23,7 +23,7 @@ import CerrarSesion from './../../../components/perfil/CerrarSesion/CerrarSesion
 import EliminarCuenta from './../../../components/perfil/EliminarCuenta/EliminarCuenta';
 import { Cascada, Bloque, motion, alToque } from './../../../components/ultil/Motion/Motion';
 import { API_URL } from '../../../config';
-import { esNativo, vibrar } from '../../../nativo';
+import { pantallasApp, vibrar } from '../../../nativo';
 import CuentaNativa from './CuentaNativa';
 
 const PerfilPage = (props) => {
@@ -153,8 +153,8 @@ const PerfilPage = (props) => {
   );
 
   return (
-    <LayoutDasboard claseStyle={esNativo ? 'nCaja' : false}>
-      {esNativo ? (
+    <LayoutDasboard claseStyle={pantallasApp ? 'nCaja' : false}>
+      {pantallasApp ? (
         <CuentaNativa
           person={person}
           nombre={nombre}
@@ -324,7 +324,7 @@ const PerfilPage = (props) => {
 
       {/* En el app los formularios van en hojas (CuentaNativa). */}
       <Modal
-        open={!esNativo && openEperson}
+        open={!pantallasApp && openEperson}
         onClose={handleCloseEperson}
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"

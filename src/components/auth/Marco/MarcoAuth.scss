@@ -1337,3 +1337,45 @@ main.afAuth--nat{
         a{ color: $rTinta; font-weight: 600; text-underline-offset: 3px; }
     }
 }
+
+/* --- El ingreso en una laptop ---
+   Dos mitades: la foto de nuestros platos con la frase de marca, y el
+   formulario centrado a la derecha. Antes el formulario quedaba arriba a la
+   izquierda de una pagina blanca, con media pantalla vacia. */
+.afAuth__foto{ display: none; }
+@media screen and (min-width: 992px){
+    html:not(.es-nativo) .afAuth{
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        min-height: 100vh; padding: 0; background: var(--n-fondo);
+    }
+    html:not(.es-nativo) .afAuth__foto{
+        display: block; position: sticky; top: 0; height: 100vh;
+        padding: 16px; box-sizing: border-box;
+        > img{ width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; border-radius: 32px; display: block; }
+        &::after{ content: ''; position: absolute; inset: 16px; border-radius: 32px; pointer-events: none;
+            background: linear-gradient(180deg, rgba(22,33,27,.6) 0%, rgba(22,33,27,0) 26%, rgba(22,33,27,0) 42%, rgba(22,33,27,.9) 100%); }
+    }
+    html:not(.es-nativo) .afAuth__fotoTxt{
+        position: absolute; z-index: 1; left: 56px; right: 56px; top: 52px; bottom: 56px;
+        display: flex; flex-direction: column; color: #fff; font-family: var(--n-texto);
+    }
+    html:not(.es-nativo) .afAuth__fotoMarca{
+        margin: 0; display: flex; align-items: center; gap: 10px;
+        font: 800 22px/1 var(--n-titular); letter-spacing: -.03em; color: #fff !important;
+        img{ width: 30px; height: auto; }
+    }
+    html:not(.es-nativo) .afAuth__fotoFrase{
+        margin: auto 0 0; max-width: 520px;
+        font: 800 clamp(44px, 4.4vw, 64px)/1 var(--n-titular); letter-spacing: -.04em; color: #fff !important;
+    }
+    html:not(.es-nativo) .afAuth__fotoBajada{
+        margin: 16px 0 0; max-width: 440px; font-size: 17px; line-height: 1.45; color: rgba(255,255,255,.88) !important;
+    }
+    /* El formulario, centrado en su mitad y con ancho de lectura. */
+    html:not(.es-nativo) .afAuth > .afAuth__col{
+        max-width: 440px; width: 100%; margin: 0 auto; align-self: center;
+        padding: 56px 32px; box-sizing: content-box;
+    }
+    /* La marca ya esta en la foto. */
+    html:not(.es-nativo) .afAuth__top .afAuth__marca:not(.afAuth__marca--centro){ display: none; }
+}

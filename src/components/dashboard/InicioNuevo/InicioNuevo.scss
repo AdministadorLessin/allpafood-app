@@ -111,3 +111,23 @@
 @media (prefers-reduced-motion: reduce){ .iniN__espera{ animation: none; } }
 
 .iniN__platoFoto{ width: 76px; height: 76px; flex: 0 0 auto; border-radius: 22px; object-fit: cover; display: block; background: var(--n-menta-suave); }
+
+/* Las columnas solo existen en una laptop; en el telefono no ocupan lugar. */
+.iniN__cols, .iniN__izq, .iniN__der{ display: contents; }
+@media screen and (min-width: 992px){
+    html:not(.es-nativo) .iniN{
+        padding-top: 34px;
+        &__menta{ height: 380px; }
+        &__titular{ font-size: 60px; margin-top: 30px; }
+        &__cols{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 0 32px; align-items: start; }
+        &__izq{ display: block; min-width: 0; }
+        &__der{ display: block; min-width: 0; position: sticky; top: 24px; padding-top: 30px; }
+        &__der > :first-child{ margin-top: 0; }
+        &__semana{ max-width: 560px; }
+        &__dia{ border-radius: 18px; transition: background-color .2s ease;
+            &:hover:not(.is-hoy){ background: rgba(255,255,255,.55); } }
+        &__card{ padding: 22px 24px; }
+    }
+}
+/* En la laptop los avisos estan en la columna de navegacion. */
+@media screen and (min-width: 992px){ html:not(.es-nativo) .iniN__campana{ display: none; } }

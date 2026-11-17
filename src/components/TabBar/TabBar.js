@@ -1,8 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { vibrar, esNativo } from '../../nativo';
-import { useCentro } from '../Centro/CentroContext';
+import { vibrar } from '../../nativo';
 import { resorte } from '../../movimiento';
 import RodrigoCara from '../ultil/RodrigoCara/RodrigoCara';
 import './TabBar.scss';
@@ -14,19 +13,19 @@ import './TabBar.scss';
  *
  * Los avisos ya no viven aqui: se abren con la campana del Inicio.
  */
-const TABS = [
+export const TABS = [
   { a: '/',          texto: 'Inicio',    icono: 'home' },
   { a: '/menu',      texto: 'Menú',      icono: 'menu' },
   { a: '/progreso',  texto: 'Progreso',  icono: 'progreso' },
   { a: '/bienestar', texto: 'Bienestar', icono: 'bienestar' },
   { a: '/perfil',    texto: 'Yo',        icono: 'user' },
 ];
-const HIJAS = {
+export const HIJAS = {
   '/mi-plan': '/perfil', '/facturacion': '/perfil', '/ubicaciones': '/perfil', '/planes': '/perfil',
   '/invita': '/perfil', '/preguntas-frecuentes': '/perfil', '/cambiar-clave': '/perfil',
   '/salud-y-bienestar': '/bienestar', '/beneficios': '/bienestar',
 };
-const TRAZOS = {
+export const TRAZOS = {
   home: ['M3 10.5 12 3l9 7.5', 'M5.5 9.6V20.5h13V9.6', 'M9.6 20.5V15h4.8v5.5'],
   menu: ['M5 3.5v6a2.5 2.5 0 0 0 5 0v-6', 'M7.5 3.5v17', 'M17 20.500v-7.500', 'M17 13c-2 0-3-1.800-3-4.800S15.200 3.500 17 3.500z'],
   progreso: ['M5 20.500v-6', 'M12 20.500V4', 'M19 20.500v-10'],
@@ -91,7 +90,6 @@ const TabBar = () => {
   const cajas = useRef([]);
   const desde = useRef(ultima);
   const [caja, setCaja] = useState(null);
-  const { abrir, sinLeer } = useCentro();
 
   useLayoutEffect(() => {
     const el = cajas.current[activa];
@@ -113,15 +111,6 @@ const TabBar = () => {
 
   return (
   <>
-  {/* En la web no hay campana en el Inicio: los avisos se abren desde aqui. */}
-  {!esNativo &&
-    <button type="button" className="afCampana" onClick={() => abrir()}
-      aria-label={sinLeer > 0 ? `Avisos y ayuda, ${sinLeer} sin leer` : 'Avisos y ayuda'}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M18 9.500a6 6 0 1 0-12 0c0 4.200-1.300 5.600-1.900 6.200a.800.800 0 0 0 .600 1.300h14.600a.800.800 0 0 0 .600-1.300c-.600-.600-1.900-2-1.900-6.200z" /><path d="M10.200 20.100a2.100 2.100 0 0 0 3.600 0" />
-      </svg>
-      {sinLeer > 0 && <i>{sinLeer}</i>}
-    </button>}
   {/* Rodrigo, siempre a la mano. No sale en el Menu: ahi abajo va el aviso
       de "Deshacer" y se taparian. */}
   {activa >= 0 && TABS[activa].a !== '/menu' && <PastillaRodrigo />}

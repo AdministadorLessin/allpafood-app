@@ -245,3 +245,7 @@
         }
     }
 }
+/* La barra de iconos de la primera version ya no se muestra en ningun tamaño:
+   en la laptop la navegacion es NavLateral y en el telefono la barra de
+   abajo. Sigue montada porque de aqui cuelga ReprogramarMenu. */
+.sideBar{ display: none !important; }

@@ -151,6 +151,11 @@ export default function InicioNuevo({ perfil, plan, ordenes, aviso, objetivo, ca
         </motion.button>
       </motion.header>
 
+      {/* En una laptop son dos columnas: a la izquierda lo de hoy y la
+          semana, a la derecha el plan y los tips. En el telefono los
+          envoltorios no existen (display: contents) y el orden es el mismo. */}
+      <div className="iniN__cols">
+      <div className="iniN__izq">
       {/* El titular entra palabra por palabra, de abajo hacia arriba. */}
       <motion.h1 className="iniN__titular" variants={cascada(0.05, 0.1)} aria-label={titular.join(' ')}>
         {titular.map((linea, i) => (
@@ -274,6 +279,8 @@ export default function InicioNuevo({ perfil, plan, ordenes, aviso, objetivo, ca
           </Link>
         </motion.div>}
 
+      </div>
+      <div className="iniN__der">
       {plan &&
         <motion.div className="iniN__tres" variants={sube}>
           <Link to="/mi-plan" className="iniN__mini iniN__mini--tinta">
@@ -293,6 +300,8 @@ export default function InicioNuevo({ perfil, plan, ordenes, aviso, objetivo, ca
           <ActivarAvisos />
           <Tarjetas lugar="inicio" titulo="Para ti hoy" />
         </motion.div>}
+      </div>
+      </div>
     </motion.div>
   );
 }

@@ -8,6 +8,8 @@ import { vibrar } from '../../../nativo';
 import { resorte } from '../../../movimiento';
 import { apiPara } from './rodrigoApi';
 import './Rodrigo.scss';
+import NavLateral from '../../../components/NavLateral/NavLateral';
+import Centro from '../../../components/Centro/Centro';
 
 /**
  * Rodrigo, el asistente de Allpa Food dentro del app.
@@ -273,6 +275,10 @@ export default function RodrigoPage() {
   const conPersona = persona?.disponible;
 
   return (
+    <>
+    {/* En la laptop, la misma navegacion que el resto del app. */}
+    <NavLateral />
+    <Centro />
     <main className="nPant rod">
       <span className="nMenta rod__menta" aria-hidden="true" />
       <header className="rod__cab">
@@ -362,5 +368,6 @@ export default function RodrigoPage() {
         <p className="rod__legal">Rodrigo es el asistente virtual de Allpa Food y solo ayuda con tu servicio.</p>
       </form>
     </main>
+    </>
   );
 }

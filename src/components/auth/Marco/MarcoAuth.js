@@ -5,6 +5,8 @@ import { motion, AnimatePresence, useIsPresent, useReducedMotion } from 'motion/
 
 import './MarcoAuth.scss';
 import isotipo from '../../../assets/img/isotipo_allpafood.png';
+import fotoIngreso from '../../../assets/img/ingreso-web.jpg';
+import Isotipo from '../../ultil/Isotipo';
 import { Cascada, Bloque } from './../../ultil/Motion/Motion';
 import { esNativo, vibrar } from '../../../nativo';
 import { resorte } from '../../../movimiento';
@@ -222,6 +224,16 @@ const MarcoAuth = (props) => (
 
 const MarcoWeb = ({ fase, paso = 0, children, volver }) => (
   <main className="afAuth">
+    {/* Solo en una laptop: la mitad izquierda es la foto de nuestros platos.
+        En el celular no se muestra y el formulario ocupa toda la pantalla. */}
+    <aside className="afAuth__foto" aria-hidden="true">
+      <img src={fotoIngreso} alt="" />
+      <div className="afAuth__fotoTxt">
+        <p className="afAuth__fotoMarca"><Isotipo size={30} hojas="#3CFB9F" sonrisa="#fff" />Allpa Food</p>
+        <p className="afAuth__fotoFrase">Tu comida del día, resuelta.</p>
+        <p className="afAuth__fotoBajada">Almuerzos saludables recién cocinados, en tu casa u oficina. Eliges tu semana y te avisamos cuando sale.</p>
+      </div>
+    </aside>
     <Cascada className="afAuth__col">
 
       <Bloque className="afAuth__top">

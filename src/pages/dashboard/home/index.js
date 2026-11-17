@@ -22,7 +22,7 @@ import Tarjetas from '../../../components/dashboard/Tarjetas/Tarjetas';
 import ActivarAvisos from '../../../components/dashboard/ActivarAvisos/ActivarAvisos';
 import InicioNativo from '../../../components/dashboard/InicioNativo/InicioNativo';
 import InicioNuevo from '../../../components/dashboard/InicioNuevo/InicioNuevo';
-import { esNativo } from '../../../nativo';
+import { pantallasApp } from '../../../nativo';
 
 // Charts
 import LayoutDasboard from '../../../components/LayoutDashborad/LayoutDashboard';
@@ -359,7 +359,7 @@ const DashboadHome = (props) => {
   const estado = planChecked ? estadoDelPanel({ plan, ordenes: menuList, creditos: plan && plan.credits }) : null;
 
   return (
-    <LayoutDasboard claseStyle={esNativo ? 'nCaja' : false}>
+    <LayoutDasboard claseStyle={pantallasApp ? 'nCaja' : false}>
 
       {/* Estructura nueva: primero QUE tengo que hacer, despues QUE me llega,
           al final COMO voy. Antes eran cinco tarjetas del mismo peso y ninguna
@@ -367,7 +367,7 @@ const DashboadHome = (props) => {
       {/* La cascada entra de abajo hacia arriba en el orden de lectura: quien
           llega ve primero que tiene que hacer y despues el detalle. */}
       {/* En el app instalado, el inicio con el lenguaje del registro. */}
-      {esNativo ? (
+      {pantallasApp ? (
         <InicioNuevo
           alActualizar={() => { getPlan(); getMenus(); }}
           perfil={helloCard?.profile}

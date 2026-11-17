@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 
 import LayoutDasboard from '../../LayoutDashborad/LayoutDashboard';
-import { esNativo } from '../../../nativo';
+import { pantallasApp } from '../../../nativo';
 import { cascada, sube, resorte } from '../../../movimiento';
 import './Pantalla.scss';
 
@@ -37,9 +37,9 @@ export default function Pantalla({ etiqueta, titulo, bajada, volver = '/perfil',
   };
 
   return (
-    <LayoutDasboard claseStyle={esNativo ? 'nCaja' : false}>
+    <LayoutDasboard claseStyle={pantallasApp ? 'nCaja' : false}>
       <motion.div
-        className={`nPant cuP${esNativo ? '' : ' cuP--web'}${clase ? ` ${clase}` : ''}`}
+        className={`nPant cuP${pantallasApp ? '' : ' cuP--web'}${clase ? ` ${clase}` : ''}`}
         variants={cascada(quieto ? 0 : 0.06)} initial="oculto" animate="visible">
         <span className="cuP__menta" aria-hidden="true" />
 

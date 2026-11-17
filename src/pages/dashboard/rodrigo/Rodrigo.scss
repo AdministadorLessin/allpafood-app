@@ -128,3 +128,13 @@
 @media (prefers-reduced-motion: reduce){
     .rod__puntos i, .rod__pasoGira{ animation: none; }
 }
+
+/* En una laptop el chat va a la derecha de la navegacion, con un ancho de
+   conversacion y no de pantalla completa. */
+@media screen and (min-width: 992px){
+    html:not(.es-nativo) .rod{
+        padding-left: max(24px, calc((100% - 760px) / 2));
+        padding-right: max(24px, calc((100% - 760px) / 2));
+        .rod__atras{ display: none; }
+    }
+}
