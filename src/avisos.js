@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
 import { API_URL } from './config';
 
 const esNativo = Capacitor.isNativePlatform();
@@ -17,18 +18,32 @@ const esNativo = Capacitor.isNativePlatform();
  */
 
 const LLAVE_TOKEN = 'af_push_token';
-const VERSION_APP = '1.0.3';
+/* La version se lee del app instalado. Antes iba escrita a mano y se quedo
+   en 1.0.3: el servidor creia que todos los iPhone tenian la version vieja
+   aunque ya hubieran actualizado. */
+let versionApp = null;
+const leerVersion = async () => {
+  if (versionApp) return versionApp;
+  try {
+    const info = await App.getInfo();
+    versionApp = `${info.version} (${info.build})`;
+  } catch (e) {
+    versionApp = 'desconocida';
+  }
+  return versionApp;
+};
 
 const sesion = () => {
   try { return window.localStorage.getItem('aftkn'); } catch (e) { return null; }
 };
 
-const enviarToken = (token) => {
+const enviarToken = async (token) => {
   const auth = sesion();
   if (!auth || !token) return;
   try { window.localStorage.setItem(LLAVE_TOKEN, token); } catch (e) { /* sin espacio */ }
+  const appVersion = await leerVersion();
   axios.post(`${API_URL}devices`,
-    { token, platform: Capacitor.getPlatform(), appVersion: VERSION_APP },
+    { token, platform: Capacitor.getPlatform(), appVersion },
     { headers: { Authorization: `Bearer ${auth}` } })
     /* Si el servidor todavia no tiene /devices (o no hay red), no pasa nada:
        se vuelve a intentar la proxima vez que abra el app. */
