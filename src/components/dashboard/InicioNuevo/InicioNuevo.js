@@ -1,4 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import axios from 'axios';
+import { API_URL } from '../../../config';
+import { useAuthContext } from '../../../context/authContext';
 import { Link, useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import 'moment/locale/es';
@@ -85,7 +88,22 @@ export default function InicioNuevo({ perfil, plan, ordenes, aviso, objetivo, ca
   const usados = plan?.consumption?.orders?.consumed ?? 0;
   const restantes = Math.max(total - usados, 0);
   const sinPlan = !cargando && !plan;
-  const porRenovar = !!plan && total > 0 && restantes <= 2;
+  /* La tarjeta de renovar aparece con 5 o menos: a tiempo para el regalo
+     de renovar antes del ultimo almuerzo. El titular sigue en 2. */
+  const porRenovar = !!plan && total > 0 && restantes <= 5;
+  const titularRenovar = porRenovar && restantes <= 2;
+
+  /* El codigo de la pagina de renovacion y si le toca el almuerzo de regalo. */
+  const { token } = useAuthContext();
+  const [renovacion, setRenovacion] = useState(null);
+  useEffect(() => {
+    if (!porRenovar || !token) return;
+    axios.get(`${API_URL}renovacion/mio`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => setRenovacion(r.data?.data ?? r.data ?? null))
+      .catch(() => setRenovacion(null)); /* Sin respuesta, la tarjeta de siempre. */
+  }, [porRenovar, token]);
+  const regalo = !!renovacion?.regalo;
+  const aRenovar = renovacion?.codigo ? `/renovar/${renovacion.codigo}` : '/planes';
 
   /* --- Hoy --- */
   const pedido = (ordenes || []).find((o) => moment(o.date).isSame(ahora, 'day'));
@@ -117,7 +135,7 @@ export default function InicioNuevo({ perfil, plan, ordenes, aviso, objetivo, ca
   else if (pedido && !delicado && estadoHoy === 'I') titular = ['Tu almuerzo', 'va en camino'];
   else if (pedido && !delicado && estadoHoy === 'P') titular = ['Tu almuerzo', 'se está cocinando'];
   else if (porElegir) titular = ['Te falta elegir', `tu ${porElegir.fecha.format('dddd')}`];
-  else if (porRenovar) titular = [restantes === 1 ? 'Te queda' : 'Te quedan', restantes === 1 ? '1 entrega' : `${restantes} entregas`];
+  else if (titularRenovar) titular = [restantes === 1 ? 'Te queda' : 'Te quedan', restantes === 1 ? '1 entrega' : `${restantes} entregas`];
   else if (pedido && estadoHoy === 'C') titular = ['Tu almuerzo', 'ya llegó'];
   else if (plan && !pedido) titular = ['Hoy no', 'tienes almuerzo'];
 
@@ -248,9 +266,11 @@ export default function InicioNuevo({ perfil, plan, ordenes, aviso, objetivo, ca
             <span className="iniN__et">TU PLAN</span>
             {plan.expirationDate && <span className="iniN__chip iniN__chip--coral">Vence el {moment(plan.expirationDate).format('D MMM')}</span>}
           </div>
-          <b className="iniN__h">Renueva y no te quedes sin almuerzo</b>
-          <p className="iniN__p">Lo que te sobre se suma a tu plan nuevo.</p>
-          <Boton a="/planes">Renovar mi plan</Boton>
+          <b className="iniN__h">{regalo ? 'Renueva hoy y te regalamos 1 almuerzo' : 'Renueva y no te quedes sin almuerzo'}</b>
+          <p className="iniN__p">
+            {regalo ? 'Renueva antes de tu último almuerzo: el de regalo y lo que te sobre se suman a tu plan nuevo.' : 'Lo que te sobre se suma a tu plan nuevo.'}
+          </p>
+          <Boton a={aRenovar}>{regalo ? 'Renovar en un toque' : 'Renovar mi plan'}</Boton>
         </Tarjeta>}
 
       {pedido && !delicado && delAlmuerzo.kcal > 0 &&

@@ -129,7 +129,13 @@ const validationSchema = Yup.object().shape({
                  suya antes de ver nada. */
               navigate('/cambiar-clave');
             } else {
-              navigate('/');
+              /* Si venia de un link (renovar su plan), vuelve a donde iba. */
+              let destino = '/';
+              try {
+                destino = window.localStorage.getItem('alIngresar') || '/';
+                window.localStorage.removeItem('alIngresar');
+              } catch (e) { /* sin almacenamiento: al inicio */ }
+              navigate(destino);
             }
           }
           

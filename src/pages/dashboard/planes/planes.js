@@ -65,6 +65,11 @@ const PlanesPage = (props) => {
       // cuando un id de la lista no existia en la base.
       setRecomendPlans([...preferidos, ...resto]);
 
+      /* Viene del flujo de renovacion con su plan ya elegido: directo al pago. */
+      const renovar = Number(new URLSearchParams(window.location.search).get('renovar'));
+      const elegido = renovar && lista.find((p) => p && p.id === renovar);
+      if (elegido) paymentNext(elegido);
+
     }).catch((error)=>{
       console.log(error);
     }).finally(()=>{

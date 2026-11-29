@@ -21,6 +21,7 @@ import EmpezarPage from './pages/autenticacion/empezar/empezar';
 import { VisitaInicio, VisitaCuenta } from './pages/visita/Visita';
 import InvitaPage from './pages/dashboard/invita/Invita';
 import InvitacionPage from './pages/invitacion/Invitacion';
+import RenovarPage from './pages/renovar/Renovar';
 import ProgresoPage from './pages/dashboard/progreso/Progreso';
 import BienestarPage from './pages/dashboard/bienestar/Bienestar';
 import RodrigoPage from './pages/dashboard/rodrigo/Rodrigo';
@@ -104,6 +105,9 @@ function App() {
                   {/* El enlace de una invitacion: muestra el codigo y lleva a
                       la tienda del telefono que lo abre. */}
                   <Route path='/i/:codigo' element={ <InvitacionPage /> } />
+                  {/* El flujo de renovacion: a donde llegan el WhatsApp y los
+                      avisos de "te quedan pocos almuerzos". Abre sin sesion. */}
+                  <Route path='/renovar/:codigo' element={ <RenovarPage /> } />
                   <Route path='/visita' element={ <VisitaInicio /> } />
                   <Route path='/visita/cuenta' element={ <VisitaCuenta /> } />
                   <Route path='/visita/direccion' element={ <RegistroDireccionPage visita /> } />
