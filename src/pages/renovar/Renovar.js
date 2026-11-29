@@ -58,7 +58,9 @@ export default function RenovarPage() {
     if (conSesion()) navigate(destino);
     else {
       try { window.localStorage.setItem('alIngresar', destino); } catch (e) { /* sin espacio */ }
-      navigate('/ingresar');
+      /* Un cliente antiguo que no esta en el sistema crea su cuenta: el
+         regalo se le suma solo si compra con el celular al que le llego. */
+      navigate(dato.externo ? '/registro' : '/ingresar');
     }
   };
 
@@ -118,14 +120,17 @@ export default function RenovarPage() {
             {dato.regalo &&
               <motion.div className="renP__regalo" variants={sube}>
                 <span>+{cuantos}</span>
-                <div><b>{cuantos === 1 ? 'Almuerzo de regalo' : 'Almuerzos de regalo'}</b><small>Se suma solo a tu plan cuando renuevas{dato.regaloHasta ? `, hasta ${fechaLarga(dato.regaloHasta)}` : ''}.</small></div>
+                <div><b>{cuantos === 1 ? 'Almuerzo de regalo' : 'Almuerzos de regalo'}</b><small>{dato.externo
+                  ? `Crea tu cuenta con este mismo celular y compra tu plan${dato.regaloHasta ? ` hasta ${fechaLarga(dato.regaloHasta)}` : ''}: se suman solos.`
+                  : `Se suma solo a tu plan cuando renuevas${dato.regaloHasta ? `, hasta ${fechaLarga(dato.regaloHasta)}` : ''}.`}</small></div>
               </motion.div>}
             <motion.div className="renP__botones" variants={sube}>
               <motion.button type="button" className="renP__btn" disabled={enviando} {...toque} onClick={renovar}>
-                {dato.regalo ? 'Renovar con mi regalo' : 'Renovar mi plan'}
+                {dato.externo ? 'Volver con mi regalo' : dato.regalo ? 'Renovar con mi regalo' : 'Renovar mi plan'}
               </motion.button>
               <motion.button type="button" className="renP__btn renP__btn--claro" {...toque} onClick={platos}>Los platos no me convencieron</motion.button>
-              <motion.button type="button" className="renP__btn renP__btn--claro" {...toque} onClick={() => setVista('despues')}>Ahora no, escríbanme después</motion.button>
+              {(dato.fechasDespues || []).length > 0 &&
+                <motion.button type="button" className="renP__btn renP__btn--claro" {...toque} onClick={() => setVista('despues')}>Ahora no, escríbanme después</motion.button>}
             </motion.div>
           </>}
 
