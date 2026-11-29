@@ -262,9 +262,8 @@ export default function InicioNuevo({ perfil, plan, ordenes, aviso, objetivo, ca
 
       {porRenovar && regalo &&
         <motion.section className="iniN__card iniN__ren" variants={sube}>
-          <span className="iniN__renLuz" aria-hidden="true" />
           <div className="iniN__cardCab">
-            <span className="iniN__et iniN__et--claro">TU PLAN</span>
+            <span className="iniN__et">TU PLAN</span>
             <span className="iniN__renQuedan">{restantes === 1 ? 'Te queda 1' : `Te quedan ${restantes}`}</span>
           </div>
           <div className="iniN__renCuerpo">
@@ -282,7 +281,7 @@ export default function InicioNuevo({ perfil, plan, ordenes, aviso, objetivo, ca
             ))}
           </div>
           <motion.div whileTap={{ scale: 0.97 }} transition={resorte.toque}>
-            <Link to={aRenovar} className="iniN__btn iniN__btn--menta" onClick={() => vibrar.toque()}>
+            <Link to={aRenovar} className="iniN__btn" onClick={() => vibrar.toque()}>
               Renovar en un toque<Ico d={FLECHA} w={2.4} />
             </Link>
           </motion.div>

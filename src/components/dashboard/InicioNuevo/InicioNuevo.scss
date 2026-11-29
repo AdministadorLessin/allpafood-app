@@ -33,26 +33,20 @@
             small{ font-weight: 600; color: var(--n-tinta); } }
     }
 
-    /* Renovar con regalo: la tarjeta que tiene que verse. Tinta con luz de
-       menta y el +1 como en la pagina de renovacion. */
-    &__card.iniN__ren{ position: relative; overflow: hidden; background: var(--n-tinta); color: #fff;
-        box-shadow: 0 20px 44px rgba(22,33,27,.30); padding: 20px; }
-    &__renLuz{ position: absolute; right: -70px; top: -90px; width: 240px; height: 240px; border-radius: 50%;
-        background: radial-gradient(circle, rgba(126,240,170,.42), rgba(126,240,170,0) 68%); pointer-events: none; }
-    &__et--claro{ color: rgba(255,255,255,.66); }
-    &__renQuedan{ position: relative; font-size: 12px; font-weight: 700; color: var(--n-tinta); background: var(--n-menta);
+    /* Renovar con regalo: blanca y limpia como el resto del inicio. Lo que
+       llama la atencion es el +1 en menta y la barra de lo que queda. */
+    &__card.iniN__ren{ position: relative; padding: 20px; box-shadow: 0 0 0 1.5px var(--n-menta), 0 14px 34px rgba(22,33,27,.08); }
+    &__renQuedan{ font-size: 12px; font-weight: 700; color: #0B6B43; background: var(--n-menta-suave);
         padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
-    &__renCuerpo{ position: relative; margin-top: 16px; display: flex; align-items: center; gap: 16px; }
-    &__renMas{ flex: 0 0 auto; width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center;
-        background: var(--n-menta); color: var(--n-tinta); font-family: var(--n-titular); font-weight: 800; font-size: 32px;
-        box-shadow: 0 10px 24px rgba(126,240,170,.28); }
-    &__renH{ display: block; font-family: var(--n-titular); font-weight: 800; font-size: 23px; line-height: 1.05; letter-spacing: -.015em; }
-    &__renP{ margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; color: rgba(255,255,255,.76); }
-    &__renPuntos{ position: relative; margin-top: 18px; display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px;
-        i{ height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); }
-        i[data-queda='1']{ background: var(--n-menta); }
+    &__renCuerpo{ margin-top: 16px; display: flex; align-items: center; gap: 16px; }
+    &__renMas{ flex: 0 0 auto; width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center;
+        background: var(--n-menta); color: var(--n-tinta); font-family: var(--n-titular); font-weight: 800; font-size: 28px; }
+    &__renH{ display: block; font-family: var(--n-titular); font-weight: 800; font-size: 22px; line-height: 1.05; letter-spacing: -.015em; color: var(--n-tinta); }
+    &__renP{ margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; color: #55655C; }
+    &__renPuntos{ margin-top: 18px; display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px;
+        i{ height: 6px; border-radius: 3px; background: #E9EEEA; }
+        i[data-queda='1']{ background: var(--n-tinta); }
     }
-    &__btn.iniN__btn--menta{ position: relative; background: var(--n-menta) !important; color: var(--n-tinta) !important; font-weight: 700; }
 
     &__card{ display: block; margin-top: 16px; border-radius: 30px; background: #fff; box-shadow: 0 14px 34px rgba(22,33,27,.08); padding: 18px; }
     &__cardCab{ display: flex; align-items: center; justify-content: space-between; gap: 10px; }
