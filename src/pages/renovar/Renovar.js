@@ -74,6 +74,9 @@ export default function RenovarPage() {
 
   const toque = quieto ? {} : { whileTap: { scale: 0.97 }, transition: resorte.toque };
   const nombre = dato?.nombre ? `, ${dato.nombre}` : '';
+  /* Cuantos almuerzos regala: 1 por renovar a tiempo, 2 por el rescate. */
+  const cuantos = Number(dato?.regaloAlmuerzos) || 1;
+  const regaloTexto = cuantos === 1 ? '1 almuerzo' : `${cuantos} almuerzos`;
 
   let titulo = null;
   let bajada = null;
@@ -84,8 +87,8 @@ export default function RenovarPage() {
         ? <>Renueva antes de tu último almuerzo y te regalamos <b>1 almuerzo más</b>. Tu semana sigue sin cortes.</>
         : <>Renueva y tu semana sigue sin cortes.</>;
     } else if (dato.regalo) {
-      titulo = <>Tu almuerzo de regalo sigue esperándote{nombre}</>;
-      bajada = <>Cada semana tienes 15 platos para elegir y el delivery va por nuestra cuenta. Vuelve ahora y te sumamos <b>1 almuerzo extra</b> a tu plan.</>;
+      titulo = cuantos === 1 ? <>Tu almuerzo de regalo sigue esperándote{nombre}</> : <>Te guardamos {regaloTexto} de regalo{nombre}</>;
+      bajada = <>Cada semana tienes 15 platos para elegir y el delivery va por nuestra cuenta. Vuelve ahora y te sumamos <b>{regaloTexto} extra</b> a tu plan.</>;
     } else {
       titulo = <>Te extrañamos en el almuerzo{nombre}</>;
       bajada = <>Cada semana tienes 15 platos para elegir y el delivery va por nuestra cuenta.</>;
@@ -114,8 +117,8 @@ export default function RenovarPage() {
             <motion.p className="renP__bajada" variants={sube}>{bajada}</motion.p>
             {dato.regalo &&
               <motion.div className="renP__regalo" variants={sube}>
-                <span>+1</span>
-                <div><b>Almuerzo de regalo</b><small>Se suma solo a tu plan cuando renuevas{dato.regaloHasta ? `, hasta ${fechaLarga(dato.regaloHasta)}` : ''}.</small></div>
+                <span>+{cuantos}</span>
+                <div><b>{cuantos === 1 ? 'Almuerzo de regalo' : 'Almuerzos de regalo'}</b><small>Se suma solo a tu plan cuando renuevas{dato.regaloHasta ? `, hasta ${fechaLarga(dato.regaloHasta)}` : ''}.</small></div>
               </motion.div>}
             <motion.div className="renP__botones" variants={sube}>
               <motion.button type="button" className="renP__btn" disabled={enviando} {...toque} onClick={renovar}>
