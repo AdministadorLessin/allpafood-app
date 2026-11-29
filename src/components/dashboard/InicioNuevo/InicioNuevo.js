@@ -11,6 +11,7 @@ import './InicioNuevo.scss';
 import PedidoDeHoy, { REPARTO } from '../PedidoDeHoy/PedidoDeHoy';
 import ActivarAvisos from '../ActivarAvisos/ActivarAvisos';
 import Tarjetas from '../Tarjetas/Tarjetas';
+import TarjetaRenovar from '../TarjetaRenovar/TarjetaRenovar';
 import { useCentro } from '../../Centro/CentroContext';
 import { vibrar } from '../../../nativo';
 import { cascada, sube, resorte } from '../../../movimiento';
@@ -261,31 +262,7 @@ export default function InicioNuevo({ perfil, plan, ordenes, aviso, objetivo, ca
         </Tarjeta>}
 
       {porRenovar && regalo &&
-        <motion.section className="iniN__card iniN__ren" variants={sube}>
-          <div className="iniN__cardCab">
-            <span className="iniN__et">TU PLAN</span>
-            <span className="iniN__renQuedan">{restantes === 1 ? 'Te queda 1' : `Te quedan ${restantes}`}</span>
-          </div>
-          <div className="iniN__renCuerpo">
-            <motion.span className="iniN__renMas"
-              initial={{ rotate: -14, scale: 0.6 }} animate={{ rotate: -5, scale: 1 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.25 }}>+1</motion.span>
-            <div>
-              <b className="iniN__renH">Te regalamos 1 almuerzo</b>
-              <p className="iniN__renP">Si renuevas antes de tu último almuerzo. Lo que te sobre también se suma.</p>
-            </div>
-          </div>
-          <div className="iniN__renPuntos" aria-label={`${restantes} de ${total} entregas`}>
-            {Array.from({ length: Math.min(total, 20) }).map((_, i) => (
-              <i key={i} data-queda={i >= Math.min(total, 20) - restantes ? '1' : '0'} />
-            ))}
-          </div>
-          <motion.div whileTap={{ scale: 0.97 }} transition={resorte.toque}>
-            <Link to={aRenovar} className="iniN__btn" onClick={() => vibrar.toque()}>
-              Renovar en un toque<Ico d={FLECHA} w={2.4} />
-            </Link>
-          </motion.div>
-        </motion.section>}
+        <TarjetaRenovar restantes={restantes} a={aRenovar} vence={plan.expirationDate} />}
 
       {porRenovar && !regalo &&
         <Tarjeta>

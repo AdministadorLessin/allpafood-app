@@ -1,0 +1,49 @@
+/* La tarjeta animada de renovar. Blanca como el resto del Inicio; lo que
+   la distingue es el movimiento, el numero grande y la foto. */
+.trR{
+    margin-top: 16px; padding: 18px; border-radius: 30px; background: #fff;
+    box-shadow: 0 14px 34px rgba(22,33,27,.08); overflow: hidden;
+
+    &__pasos{ display: flex; gap: 6px; margin-bottom: 14px;
+        span{ flex: 1; height: 3px; border-radius: 2px; background: #E9EEEA; overflow: hidden; }
+        i{ display: block; height: 100%; background: var(--n-tinta); transform-origin: left; }
+    }
+
+    &__escena{ position: relative; height: 236px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    &__cara{ position: absolute; inset: 0; display: flex; flex-direction: column; }
+
+    /* Contador */
+    &__top{ display: flex; align-items: flex-end; gap: 12px; }
+    &__num{ font-family: var(--n-titular); font-weight: 800; font-size: 96px; line-height: .78; letter-spacing: -.04em; color: var(--n-tinta); }
+    &__lab{ font-size: 15px; font-weight: 600; line-height: 1.2; padding-bottom: 4px; color: var(--n-tinta);
+        small{ display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; color: var(--n-gris); }
+    }
+    &__fichas{ margin-top: 20px; display: flex; gap: 8px; }
+    &__ficha{ position: relative; width: 52px; height: 52px; flex: 0 0 auto; border-radius: 16px; background: var(--n-tinta); display: grid; place-items: center;
+        i{ width: 46%; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.85); }
+        &--regalo{ background: var(--n-menta);
+            i{ border-color: var(--n-tinta); border-style: dashed; }
+            em{ position: absolute; bottom: -9px; font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .04em;
+                background: var(--n-tinta); color: var(--n-menta); padding: 3px 7px; border-radius: 999px; }
+        }
+    }
+    &__p{ margin: auto 0 0; font-size: 14px; line-height: 1.4; color: var(--n-gris);
+        b{ color: var(--n-tinta); }
+    }
+
+    /* Plato */
+    &__foto{ position: relative; height: 154px; border-radius: 22px; overflow: hidden; background: var(--n-hundido);
+        img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+    }
+    &__chip{ position: absolute; left: 12px; top: 12px; background: var(--n-menta); color: var(--n-tinta);
+        font-size: 12.5px; font-weight: 800; padding: 6px 11px; border-radius: 999px; }
+    &__h{ display: block; margin-top: 14px; font-family: var(--n-titular); font-weight: 800; font-size: 21px; line-height: 1.05; letter-spacing: -.015em; color: var(--n-tinta); }
+    &__plato{ display: block; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--n-tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        span{ font-weight: 500; color: var(--n-gris); }
+    }
+
+    &__btn{ margin-top: 16px; height: 54px; border-radius: 18px; background: var(--n-tinta); color: #fff !important;
+        font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+        svg{ width: 18px; height: 18px; }
+    }
+}

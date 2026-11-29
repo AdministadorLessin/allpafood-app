@@ -33,20 +33,6 @@
             small{ font-weight: 600; color: var(--n-tinta); } }
     }
 
-    /* Renovar con regalo: blanca y limpia como el resto del inicio. Lo que
-       llama la atencion es el +1 en menta y la barra de lo que queda. */
-    &__card.iniN__ren{ position: relative; padding: 20px; box-shadow: 0 0 0 1.5px var(--n-menta), 0 14px 34px rgba(22,33,27,.08); }
-    &__renQuedan{ font-size: 12px; font-weight: 700; color: #0B6B43; background: var(--n-menta-suave);
-        padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
-    &__renCuerpo{ margin-top: 16px; display: flex; align-items: center; gap: 16px; }
-    &__renMas{ flex: 0 0 auto; width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center;
-        background: var(--n-menta); color: var(--n-tinta); font-family: var(--n-titular); font-weight: 800; font-size: 28px; }
-    &__renH{ display: block; font-family: var(--n-titular); font-weight: 800; font-size: 22px; line-height: 1.05; letter-spacing: -.015em; color: var(--n-tinta); }
-    &__renP{ margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; color: #55655C; }
-    &__renPuntos{ margin-top: 18px; display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px;
-        i{ height: 6px; border-radius: 3px; background: #E9EEEA; }
-        i[data-queda='1']{ background: var(--n-tinta); }
-    }
 
     &__card{ display: block; margin-top: 16px; border-radius: 30px; background: #fff; box-shadow: 0 14px 34px rgba(22,33,27,.08); padding: 18px; }
     &__cardCab{ display: flex; align-items: center; justify-content: space-between; gap: 10px; }
