@@ -260,17 +260,43 @@ export default function InicioNuevo({ perfil, plan, ordenes, aviso, objetivo, ca
           <Boton a="/menu" estado={{ dia: porElegir.fecha.format('YYYY-MM-DD') }}>Elegir mi almuerzo</Boton>
         </Tarjeta>}
 
-      {porRenovar &&
+      {porRenovar && regalo &&
+        <motion.section className="iniN__card iniN__ren" variants={sube}>
+          <span className="iniN__renLuz" aria-hidden="true" />
+          <div className="iniN__cardCab">
+            <span className="iniN__et iniN__et--claro">TU PLAN</span>
+            <span className="iniN__renQuedan">{restantes === 1 ? 'Te queda 1' : `Te quedan ${restantes}`}</span>
+          </div>
+          <div className="iniN__renCuerpo">
+            <motion.span className="iniN__renMas"
+              initial={{ rotate: -14, scale: 0.6 }} animate={{ rotate: -5, scale: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.25 }}>+1</motion.span>
+            <div>
+              <b className="iniN__renH">Te regalamos 1 almuerzo</b>
+              <p className="iniN__renP">Si renuevas antes de tu último almuerzo. Lo que te sobre también se suma.</p>
+            </div>
+          </div>
+          <div className="iniN__renPuntos" aria-label={`${restantes} de ${total} entregas`}>
+            {Array.from({ length: Math.min(total, 20) }).map((_, i) => (
+              <i key={i} data-queda={i >= Math.min(total, 20) - restantes ? '1' : '0'} />
+            ))}
+          </div>
+          <motion.div whileTap={{ scale: 0.97 }} transition={resorte.toque}>
+            <Link to={aRenovar} className="iniN__btn iniN__btn--menta" onClick={() => vibrar.toque()}>
+              Renovar en un toque<Ico d={FLECHA} w={2.4} />
+            </Link>
+          </motion.div>
+        </motion.section>}
+
+      {porRenovar && !regalo &&
         <Tarjeta>
           <div className="iniN__cardCab">
             <span className="iniN__et">TU PLAN</span>
             {plan.expirationDate && <span className="iniN__chip iniN__chip--coral">Vence el {moment(plan.expirationDate).format('D MMM')}</span>}
           </div>
-          <b className="iniN__h">{regalo ? 'Renueva hoy y te regalamos 1 almuerzo' : 'Renueva y no te quedes sin almuerzo'}</b>
-          <p className="iniN__p">
-            {regalo ? 'Renueva antes de tu último almuerzo: el de regalo y lo que te sobre se suman a tu plan nuevo.' : 'Lo que te sobre se suma a tu plan nuevo.'}
-          </p>
-          <Boton a={aRenovar}>{regalo ? 'Renovar en un toque' : 'Renovar mi plan'}</Boton>
+          <b className="iniN__h">Renueva y no te quedes sin almuerzo</b>
+          <p className="iniN__p">Lo que te sobre se suma a tu plan nuevo.</p>
+          <Boton a={aRenovar}>Renovar mi plan</Boton>
         </Tarjeta>}
 
       {pedido && !delicado && delAlmuerzo.kcal > 0 &&
