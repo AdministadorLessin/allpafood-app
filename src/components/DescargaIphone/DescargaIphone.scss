@@ -1,0 +1,25 @@
+/* Pantalla completa para pasar del navegador del iPhone al app. Menta arriba,
+   tinta para lo que pesa, como el resto del app. */
+.dIph{
+    position: fixed; inset: 0; z-index: 9999; overflow-y: auto;
+    background: var(--n-fondo, #F6F6F1); display: flex; justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 44px) 24px calc(env(safe-area-inset-bottom, 0px) + 32px);
+
+    &__menta{ position: absolute; left: 0; right: 0; top: 0; height: 460px; pointer-events: none;
+        background: linear-gradient(180deg, var(--n-menta, #3CFB9F) 0%, rgba(60,251,159,.35) 55%, rgba(246,246,241,0) 100%); }
+    &__col{ position: relative; width: 100%; max-width: 420px; display: flex; flex-direction: column; }
+    &__marca{ margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--n-tinta, #16211B); }
+    &__h{ margin: 22px 0 0; font-family: var(--n-titular); font-weight: 800; font-size: 42px; line-height: .98; letter-spacing: -.03em; color: var(--n-tinta, #16211B); }
+    &__p{ margin: 14px 0 0; font-size: 16px; line-height: 1.5; color: var(--n-tinta-78, rgba(22,33,27,.78)); }
+    &__lista{ list-style: none; margin: 26px 0 0; padding: 18px; border-radius: 26px; background: #fff;
+        box-shadow: 0 14px 34px rgba(22,33,27,.08); display: flex; flex-direction: column; gap: 14px;
+        li{ display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.4; color: var(--n-tinta-78, rgba(22,33,27,.78)); }
+        b{ color: var(--n-tinta, #16211B); }
+        i{ flex: 0 0 auto; width: 22px; height: 22px; margin-top: 1px; border-radius: 8px; background: var(--n-menta, #3CFB9F) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316211B' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat; }
+    }
+    &__btn{ margin-top: 26px; height: 58px; border-radius: 18px; background: var(--n-tinta, #16211B); color: #fff !important;
+        display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16.5px; font-weight: 700; text-decoration: none;
+        svg{ width: 22px; height: 22px; margin-top: -2px; }
+    }
+    &__ayuda{ margin-top: 16px; text-align: center; font-size: 14px; font-weight: 600; color: var(--n-tinta-78, rgba(22,33,27,.78)) !important; text-decoration: underline; text-underline-offset: 3px; }
+}

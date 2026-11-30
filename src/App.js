@@ -42,6 +42,7 @@ import { CentroProvider } from './components/Centro/CentroContext';
 import PantallaError from './components/ultil/PantallaError';
 import AperturaNativa from './components/ultil/AperturaNativa/AperturaNativa';
 import { esNativo } from './nativo';
+import DescargaIphone from './components/DescargaIphone/DescargaIphone';
 
 /* Solo al programar: ?apertura en la direccion muestra la apertura en el
    navegador. En el app publicado esto vale siempre false. */
@@ -58,6 +59,8 @@ function App() {
         <HelmetProvider>
             <BrowserRouter >
               <CentroProvider>
+                {/* En la web desde un iPhone: obligatorio pasar al app (30/11). */}
+                <DescargaIphone />
                 <Routes>
                   <Route path='' element={<ProtectedRoutes />}>
                     <Route path='/' element={<DashboadHome />} />
