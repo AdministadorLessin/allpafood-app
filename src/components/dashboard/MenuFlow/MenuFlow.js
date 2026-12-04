@@ -1359,7 +1359,7 @@ const MenuFlow = ({ plan, alCambiar }) => {
             <small>{doble ? 'El día queda pedido cuando eliges los dos, y gasta una sola entrega.' : 'No hay que confirmar nada más.'}</small></span></li>
           <li><Glifo d={G.porMi} /><span><b>Puedes cambiarlo</b><small>Hasta las {HORA_LIMITE_TEXTO} del día anterior.</small></span></li>
           <li><Glifo d={G.no} /><span><b>Si un día no quieres recibir</b><small>Marca "No recibir": no se prepara y no gasta entrega.</small></span></li>
-          <li><Glifo d={G.mas} /><span><b>Si no eliges nada</b><small>Te armamos la semana con el plato del día, para que no te quedes sin almuerzo.</small></span></li>
+          <li><Glifo d={G.mas} /><span><b>Si no eliges nada</b><small>Te armamos lunes, martes y miércoles con el plato del día. Jueves y viernes los eliges tú.</small></span></li>
         </ul>
         <div className="mnuHoja__pie">
           <button type="button" className="nHoja__btn" onClick={cerrarHoja}>Entendido</button>
