@@ -185,9 +185,16 @@ export default function AuthContextProvider({ children }) {
     {lat: -12.071775, lng: -77.127376},
     {lat: -12.050166, lng: -77.123215},
     {lat: -12.038534, lng: -77.043075},
-    {lat: -12.042156, lng: -77.032632},
-    {lat: -12.044691, lng: -77.018601},
-    {lat: -12.040069, lng: -77.014401},
+    /* Muesca del Centro historico y Barrios Altos: desde el 17/12/2026 no
+       repartimos ahi (ningun motorizado entra por ambulantes y calles
+       cerradas). Baja por Av. Tacna, sigue por Av. Grau y sube por el este de
+       Barrios Altos. Es el mismo rectangulo que cobertura.zona-sin-reparto
+       en el servidor; las avenidas del borde (Grau, Pierola, Iquitos)
+       siguen dentro. */
+    {lat: -12.040100, lng: -77.038500},
+    {lat: -12.057500, lng: -77.038500},
+    {lat: -12.057500, lng: -77.012000},
+    {lat: -12.038700, lng: -77.012000},
     {lat: -12.036135, lng: -77.007495},
     {lat: -12.042319, lng: -76.986942},
     {lat: -12.056884, lng: -76.969101},
