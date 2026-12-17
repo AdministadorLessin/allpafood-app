@@ -184,19 +184,22 @@ export default function AuthContextProvider({ children }) {
        los 16 distritos de la lista quedan dentro, comprobados uno por uno. */
     {lat: -12.071775, lng: -77.127376},
     {lat: -12.050166, lng: -77.123215},
-    {lat: -12.038534, lng: -77.043075},
-    /* Muesca del Centro historico y Barrios Altos: desde el 17/12/2026 no
-       repartimos ahi (ningun motorizado entra por ambulantes y calles
-       cerradas). Baja por Av. Tacna, sigue por Av. Grau y sube por el este de
-       Barrios Altos. Es el mismo rectangulo que cobertura.zona-sin-reparto
-       en el servidor; las avenidas del borde (Grau, Pierola, Iquitos)
-       siguen dentro. */
-    {lat: -12.040100, lng: -77.038500},
+    /* Sin reparto desde el 17/12/2026 (mismo dibujo que
+       cobertura.zona-sin-reparto en el servidor): ningun motorizado entra.
+       - Franja de Av. Argentina: del rio a Av. Venezuela, desde Av. Faucett
+         hasta Plaza Dos de Mayo.
+       - Centro historico y Barrios Altos: de Av. Tacna al este, hasta Av. Grau.
+       - Norte de El Agustino, junto a Barrios Altos.
+       Al oeste de Faucett (Callao) y al sur de Av. Venezuela y Av. Grau
+       (Iquitos, Estadio Nacional, Breña) sigue habiendo reparto. */
+    {lat: -12.048300, lng: -77.110000},
+    {lat: -12.054500, lng: -77.110000},
+    {lat: -12.054500, lng: -77.038500},
     {lat: -12.057500, lng: -77.038500},
     {lat: -12.057500, lng: -77.012000},
-    {lat: -12.038700, lng: -77.012000},
-    {lat: -12.036135, lng: -77.007495},
-    {lat: -12.042319, lng: -76.986942},
+    {lat: -12.058000, lng: -77.012000},
+    {lat: -12.058000, lng: -76.985000},
+    {lat: -12.043900, lng: -76.985000},
     {lat: -12.056884, lng: -76.969101},
     {lat: -12.050901, lng: -76.945000},
     {lat: -12.050901, lng: -76.877585},
