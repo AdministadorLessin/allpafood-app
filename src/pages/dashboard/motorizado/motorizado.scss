@@ -670,3 +670,86 @@
 
     &:active{ background: #FDF1EF; }
 }
+
+/* La oficina movio algo de la ruta. Se queda hasta que lo lea: manejando no
+   se alcanza a ver un aviso que desaparece solo. */
+.afMoto__cambio{
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 12px 0; padding: 12px 14px; border-radius: 16px;
+    background: linear-gradient(155deg, #CFFFE5 0%, #8BFFC9 100%);
+    font-size: 14.5px; font-weight: 650; line-height: 1.35; color: #16211B;
+    button{
+        flex: 0 0 auto; min-height: 44px; padding: 0 16px;
+        border: 0; border-radius: 999px; background: #16211B; color: #FFFFFF;
+        font: inherit; font-size: 13.5px;
+    }
+}
+
+/* ---------- Ordenar tocando las paradas en el mapa ---------- */
+
+.afOrden__modos{
+    display: flex;
+    gap: 6px;
+    margin: 0 0 10px;
+
+    button{
+        flex: 1;
+        border: 1px solid #E2E8E4;
+        background: #FFFFFF;
+        border-radius: 10px;
+        padding: 9px 10px;
+        font: 600 13px/1 inherit;
+        color: #5C6B63;
+
+        &.act{ background: #16211B; border-color: #16211B; color: #FFFFFF; }
+    }
+}
+
+.afOrden__mapa{
+    height: 320px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #E2E8E4;
+    margin-bottom: 10px;
+}
+
+/* Grande a proposito: se toca en la calle, con guantes y con el celular en
+   una mano. Un circulo de 13 px como el del panel aqui no se acierta. */
+.afOrden__pin{
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    background: #8A968F;
+    color: #FFFFFF;
+    font: 700 12px/1 inherit;
+    box-shadow: 0 2px 6px rgba(16,31,24,.4);
+
+    &--on{
+        background: #17A864;
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+        box-shadow: 0 0 0 3px rgba(255,255,255,.9), 0 2px 8px rgba(16,31,24,.45);
+    }
+}
+
+.afOrden__deshacer{
+    width: 100%;
+    border: 1px solid #E2E8E4;
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 10px;
+    font: 600 13px/1 inherit;
+    color: #5C6B63;
+    margin-bottom: 10px;
+}
+
+.afOrden__ojo{
+    margin: 0 0 10px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #8A968F;
+}

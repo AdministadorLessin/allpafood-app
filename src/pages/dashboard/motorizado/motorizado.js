@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import moment from 'moment';
@@ -11,6 +11,7 @@ import { useAuthContext } from '../../../context/authContext';
 import { Cascada, Bloque, motion, alToque } from './../../../components/ultil/Motion/Motion';
 import { API_URL, MAPS_KEY, MAPS_ID } from '../../../config';
 import { Reorder, useDragControls } from 'framer-motion';
+import useAlDia from '../../../hooks/useAlDia';
 
 /* Numero de la oficina, por si el cliente no responde. */
 const OFICINA = '51955797697';
@@ -94,6 +95,7 @@ const DashboardMotorizado = () => {
 
   const [entregas, setEntregas] = useState(null);
   const [error, setError] = useState('');
+  const [cambio, setCambio] = useState('');
   const [guardando, setGuardando] = useState(null);
   const [verMapa, setVerMapa] = useState(false);
   const [fallando, setFallando] = useState(null);
@@ -118,21 +120,64 @@ const DashboardMotorizado = () => {
   const fecha = moment().add(dia === 'manana' ? 1 : 0, 'day').format('YYYY-MM-DD');
   const esManana = dia === 'manana';
 
+  const turno = useRef(0);
   const cargar = () => {
+    turno.current += 1;
+    const mio = turno.current;
     setEntregas(null);
+    setCambio('');
     axios.get(`${API_URL}delivery/motorized/find-my-orders?date=${fecha}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
-      .then((r) => setEntregas(Array.isArray(r.data.data) ? r.data.data : []))
-      .catch(() => { setEntregas([]); setError('No pudimos cargar tu ruta. Revisa tu señal e intenta de nuevo.'); });
+      .then((r) => { if (mio === turno.current) setEntregas(Array.isArray(r.data.data) ? r.data.data : []); })
+      .catch(() => { if (mio !== turno.current) return; setEntregas([]); setError('No pudimos cargar tu ruta. Revisa tu señal e intenta de nuevo.'); });
   };
 
   useEffect(cargar, [token, fecha]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* La ruta se traia una sola vez, al abrir. Si la oficina la ordenaba o le
+     sumaba un cliente despues, el motorizado seguia con la de antes hasta que
+     se le ocurriera cerrar y volver a entrar. Ahora se revisa sola cada minuto
+     y al volver a la pantalla, sin parpadeo, y avisa que cambio. Si no hay
+     señal se queda con lo que tiene: no es momento de borrarle la ruta. */
+  const ponerAlDia = () => {
+    turno.current += 1;
+    const mio = turno.current;
+    axios.get(`${API_URL}delivery/motorized/find-my-orders?date=${fecha}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => {
+        if (mio !== turno.current || !Array.isArray(r.data.data)) return;
+        const nueva = r.data.data;
+        const id = (e) => e.orderEntity.id;
+        const antes = (entregas || []).map(id);
+        const ahora = nueva.map(id);
+        const sumadas = ahora.filter((x) => !antes.includes(x)).length;
+        const quitadas = antes.filter((x) => !ahora.includes(x)).length;
+        const paradas = (n) => `${n} ${n === 1 ? 'parada' : 'paradas'}`;
+        if (sumadas || quitadas) {
+          setCambio(`La oficina cambió tu ruta: ${[
+            sumadas && `${paradas(sumadas)} más`, quitadas && `${paradas(quitadas)} menos`,
+          ].filter(Boolean).join(' y ')}.`);
+        } else if (antes.join() !== ahora.join()) {
+          setCambio('La oficina cambió el orden de tu ruta.');
+        }
+        /* Donde se dejo el pedido solo lo sabe esta pantalla. */
+        setEntregas((lista) => nueva.map((e) => {
+          const previa = (lista || []).find((x) => id(x) === id(e));
+          return previa?.orderEntity.entregadoEn && e.orderEntity.status === 'COMPLETED'
+            ? { ...e, orderEntity: { ...e.orderEntity, entregadoEn: previa.orderEntity.entregadoEn } }
+            : e;
+        }));
+      })
+      .catch(() => {});
+  };
 
   /* Se completa una parada. La lista se actualiza al instante y despues se
      confirma con el servidor: en la calle la señal va y viene, y esperar el
      ida y vuelta hace sentir la app trabada. */
   const marcarEntregado = (orderId) => {
+    turno.current += 1; // un refresco en camino no pisa esta entrega
     setGuardando(orderId);
     setError('');
     axios.post(`${API_URL}delivery/motorized/complete-order`, [orderId], {
@@ -155,6 +200,7 @@ const DashboardMotorizado = () => {
      que se la habian dado a el. Ahora cada caso queda como lo que fue, y el
      cliente recibe un aviso distinto: "esta en tu recepcion". */
   const marcarRecepcion = (orderId) => {
+    turno.current += 1; // un refresco en camino no pisa esta entrega
     setGuardando(orderId);
     setError('');
     axios.post(`${API_URL}delivery/motorized/reception-order`, [orderId], {
@@ -178,8 +224,37 @@ const DashboardMotorizado = () => {
   const [ordenando, setOrdenando] = useState(false);
   const [ordenLocal, setOrdenLocal] = useState(null);
   const [guardandoOrden, setGuardandoOrden] = useState(false);
+  /* En la calle y con guantes, tocar un pin es mas facil que arrastrar una
+     fila; pero la lista se queda porque el mapa no siempre carga —mala señal
+     en una azotea, o el celular sin datos— y sin ella se quedaria sin forma
+     de ordenar. Se arranca en el mapa, que es lo que pidio la operacion. */
+  const [modoOrden, setModoOrden] = useState('mapa');
+  /* Lo tocado en el mapa, en orden. Lo que no se toca queda detras. */
+  const [tocadas, setTocadas] = useState([]);
 
-  const abrirOrden = (lista) => { setOrdenLocal(lista.map((e) => e.orderEntity.id)); setOrdenando(true); };
+  /* Ni mientras ordena, ni con una entrega a medio confirmar o guardar. */
+  useAlDia(ponerAlDia, entregas !== null && !ordenando && !guardandoOrden
+    && guardando === null && !confirmando && !fallando);
+
+  const abrirOrden = (lista) => {
+    turno.current += 1;
+    setCambio('');
+    setOrdenLocal(lista.map((e) => e.orderEntity.id));
+    setTocadas([]);
+    setModoOrden('mapa');
+    setOrdenando(true);
+  };
+
+  /* Tocar una parada en el mapa la pone al final de lo elegido; tocarla otra
+     vez la saca, que es como se corrige un toque sin querer con el guante. */
+  const tocarParada = (id) => setTocadas((t) =>
+    (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
+
+  /* Lo tocado primero, en ese orden; el resto detras como estaba. Es la misma
+     regla del mapa del panel, para que las dos pantallas no discrepen. */
+  const ordenDelMapa = useMemo(
+    () => [...tocadas, ...(ordenLocal || []).filter((id) => !tocadas.includes(id))],
+    [tocadas, ordenLocal]);
 
   const mover = (id, paso) => setOrdenLocal((l) => {
     const i = l.indexOf(id);
@@ -193,11 +268,12 @@ const DashboardMotorizado = () => {
   const guardarOrden = () => {
     setGuardandoOrden(true);
     setError('');
-    axios.post(`${API_URL}delivery/motorized/my-route/reorder`, ordenLocal, {
+    axios.post(`${API_URL}delivery/motorized/my-route/reorder`,
+      modoOrden === 'mapa' ? ordenDelMapa : ordenLocal, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(() => { setOrdenando(false); setPospuestas([]); cargar(); })
-      .catch(() => setError('No pudimos guardar el orden. Revisa tu señal.'))
+      .catch((e) => setError(e.response?.data?.message || 'No pudimos guardar el orden. Revisa tu señal.'))
       .finally(() => setGuardandoOrden(false));
   };
 
@@ -238,6 +314,7 @@ const DashboardMotorizado = () => {
   /* No se pudo entregar. Antes esto no existia: el motorizado llamaba a la
      oficina y quedaba de palabra, sin rastro. */
   const marcarFallida = (orderId, motivo) => {
+    turno.current += 1; // un refresco en camino no pisa esta entrega
     setGuardando(orderId);
     setError('');
     axios.post(`${API_URL}delivery/motorized/fail-order`, { orderId, reason: motivo.cod }, {
@@ -451,6 +528,13 @@ const DashboardMotorizado = () => {
 
         {error && <Bloque><p className="afMoto__error">{error}</p></Bloque>}
 
+        {cambio && !ordenando &&
+          <div className="afMoto__cambio" role="status">
+            <span>{cambio}</span>
+            <button type="button" onClick={() => setCambio('')}>Entendido</button>
+          </div>
+        }
+
         {entregas.length === 0 &&
           <Bloque>
             <div className="afMoto__vacio">
@@ -521,17 +605,85 @@ const DashboardMotorizado = () => {
           <Bloque>
             <div className="afOrden">
               <p className="afOrden__tit">Tu recorrido</p>
-              <p className="afOrden__ayuda">Mantén presionado ≡ y arrastra para cambiar el orden.</p>
-              <Reorder.Group axis="y" values={ordenLocal} onReorder={setOrdenLocal} className="afOrden__lista">
-                {ordenLocal.map((id, k) => {
-                  const e = pendientes.find((x) => x.orderEntity.id === id);
-                  if (!e) return null;
-                  return <FilaOrden key={id} id={id} k={k} total={ordenLocal.length} e={e} mover={mover} />;
-                })}
-              </Reorder.Group>
+
+              {/* Dos formas de lo mismo. El mapa es la rapida; la lista queda
+                  para cuando el mapa no carga. */}
+              <div className="afOrden__modos">
+                <button type="button" className={modoOrden === 'mapa' ? 'act' : ''}
+                  onClick={() => setModoOrden('mapa')}>En el mapa</button>
+                <button type="button" className={modoOrden === 'lista' ? 'act' : ''}
+                  onClick={() => {
+                    /* Lo que ya tocó en el mapa se lleva a la lista: si no,
+                       cambiar de pestaña le borraba el trabajo en silencio. */
+                    if (tocadas.length) { setOrdenLocal(ordenDelMapa); setTocadas([]); }
+                    setModoOrden('lista');
+                  }}>En lista</button>
+              </div>
+
+              {modoOrden === 'mapa' ? (
+                <>
+                  <p className="afOrden__ayuda">
+                    {tocadas.length === 0
+                      ? 'Toca tus paradas en el orden en que las vas a entregar.'
+                      : tocadas.length < (ordenLocal || []).length
+                        ? `${tocadas.length} de ${ordenLocal.length} elegidas. Las que no toques quedan al final.`
+                        : 'Listas todas. Guarda para dejarlo así.'}
+                  </p>
+
+                  <div className="afOrden__mapa">
+                    <APIProvider apiKey={MAPS_KEY}>
+                      <Map mapId={MAPS_ID} defaultCenter={centro} defaultZoom={13}
+                           gestureHandling={'greedy'} disableDefaultUI={true}
+                           style={{ width:'100%', height:'100%' }}>
+                        {(ordenLocal || []).map((id) => {
+                          const e = pendientes.find((x) => x.orderEntity.id === id);
+                          const g = e?.orderEntity?.deliveryPoint?.geoLocation;
+                          if (!g || !g.latitude) return null;
+                          const turnoDe = tocadas.indexOf(id) + 1;
+                          return (
+                            <AdvancedMarker key={id}
+                              position={{ lat: g.latitude, lng: g.longitude }}
+                              onClick={() => tocarParada(id)}>
+                              <span className={`afOrden__pin${turnoDe ? ' afOrden__pin--on' : ''}`}>
+                                {turnoDe || ''}
+                              </span>
+                            </AdvancedMarker>
+                          );
+                        })}
+                      </Map>
+                    </APIProvider>
+                  </div>
+
+                  {tocadas.length > 0 &&
+                    <button type="button" className="afOrden__deshacer"
+                      onClick={() => setTocadas((t) => t.slice(0, -1))}>
+                      Quitar la última
+                    </button>}
+                </>
+              ) : (
+                <>
+                  <p className="afOrden__ayuda">Mantén presionado ≡ y arrastra para cambiar el orden.</p>
+                  <Reorder.Group axis="y" values={ordenLocal} onReorder={setOrdenLocal} className="afOrden__lista">
+                    {ordenLocal.map((id, k) => {
+                      const e = pendientes.find((x) => x.orderEntity.id === id);
+                      if (!e) return null;
+                      return <FilaOrden key={id} id={id} k={k} total={ordenLocal.length} e={e} mover={mover} />;
+                    })}
+                  </Reorder.Group>
+                </>
+              )}
+
+              {/* Las bolsas vienen rotuladas con el orden que armó la oficina.
+                  Cambiar el recorrido no cambia los números de las etiquetas:
+                  si no se dice, busca la bolsa 1 en su primera parada y no es. */}
+              <p className="afOrden__ojo">
+                Las bolsas están rotuladas con el orden de la oficina. Cambiar tu
+                recorrido no cambia esos números.
+              </p>
 
               <button type="button" className="afOrden__guardar"
-                disabled={guardandoOrden} onClick={guardarOrden}>
+                disabled={guardandoOrden || (modoOrden === 'mapa' && !tocadas.length)}
+                onClick={guardarOrden}>
                 {guardandoOrden ? 'Guardando…' : 'Guardar este orden'}
               </button>
               <button type="button" className="afOrden__cancelar" onClick={() => setOrdenando(false)}>
